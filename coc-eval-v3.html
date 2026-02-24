@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>COC — نظام التقييم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ──────────────────────────────────────── */
+:root {
+  --ff: 'Tajawal', sans-serif;
+  --r: 14px; --r-sm: 8px; --r-lg: 20px;
+  --trans: 0.22s ease;
+
+  /* DARK (default) */
+  --bg:      #0c1220;
+  --bg2:     #141e30;
+  --bg3:     #1a2840;
+  --border:  #223050;
+  --border2: #2a3d60;
+  --txt:     #e4eeff;
+  --txt2:    #7a99cc;
+  --txt3:    #4a6a99;
+  --accent:  #2e7ef7;
+  --acc2:    #00c9a0;
+  --acc3:    #f0a020;
+  --acc4:    #e8455a;
+  --gold:    #ffd060;
+  --card-sh: 0 4px 24px rgba(0,0,0,0.35);
+  --logo-g:  linear-gradient(135deg,#2e7ef7,#00c9a0);
+}
+[data-theme="light"] {
+  --bg:      #f0f4fc;
+  --bg2:     #ffffff;
+  --bg3:     #e6ecf8;
+  --border:  #ccd8ee;
+  --border2: #b0c0e0;
+  --txt:     #0f1f40;
+  --txt2:    #4a6090;
+  --txt3:    #8aa0c0;
+  --accent:  #1a6de0;
+  --acc2:    #009a7a;
+  --acc3:    #d08010;
+  --acc4:    #d02a40;
+  --gold:    #c08000;
+  --card-sh: 0 2px 16px rgba(60,80,130,0.10);
+}
+
+/* ─── RESET ───────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--ff);
+  background:var(--bg);
+  color:var(--txt);
+  min-height:100vh;
+  direction:rtl;
+  line-height:1.5;
+  transition:background var(--trans),color var(--trans);
+  /* prevent iOS rubber-band when we have bottom nav */
+  overscroll-behavior:none;
+}
+body.ltr{direction:ltr}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:var(--ff)}
+button{cursor:pointer;border:none;background:none}
+select option{background:var(--bg2)}
+img{display:block;max-width:100%}
+
+/* ─── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* ─── LAYOUT ──────────────────────────────────────── */
+#loginWrap{
+  min-height:100vh;display:flex;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+#appWrap{display:none;flex-direction:column;min-height:100vh}
+
+/* ─── TOPBAR ──────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 16px;height:56px;gap:10px;
+  box-shadow:var(--card-sh);
+}
+.topbar-logo{
+  display:flex;align-items:center;gap:9px;flex:1;min-width:0;
+}
+.topbar-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--logo-g);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.topbar-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-role{font-size:11px;color:var(--txt2)}
+.topbar-acts{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--txt2);
+  transition:all var(--trans);
+}
+.icon-btn:hover,.icon-btn:active{background:var(--border2);color:var(--txt)}
+
+/* ─── BOTTOM NAV (mobile) ─────────────────────────── */
+.botnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.18);
+}
+.bnitem{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;padding:8px 2px 6px;
+  font-size:10px;color:var(--txt3);
+  transition:color var(--trans);
+  border:none;background:none;
+  position:relative;
+}
+.bnitem .bnico{font-size:20px;line-height:1}
+.bnitem.active{color:var(--accent)}
+.bnitem.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:2px;background:var(--accent);border-radius:0 0 3px 3px;
+}
+
+/* ─── MAIN CONTENT ────────────────────────────────── */
+.main{
+  flex:1;
+  padding:16px 14px calc(80px + env(safe-area-inset-bottom,0)) 14px;
+  max-width:800px;
+  width:100%;
+  margin:0 auto;
+}
+
+/* ─── PAGES ───────────────────────────────────────── */
+.page{display:none}
+.page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── PAGE TITLE ──────────────────────────────────── */
+.ptitle{
+  font-size:18px;font-weight:900;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+  color:var(--txt);
+}
+.ptitle .sub{font-size:12px;font-weight:400;color:var(--txt2);margin-inline-start:auto}
+
+/* ─── CARD ────────────────────────────────────────── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--card-sh);
+  transition:background var(--trans),border-color var(--trans);
+}
+.card-title{
+  font-size:12px;font-weight:700;
+  color:var(--txt2);
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ─── STAT ROW ────────────────────────────────────── */
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat-box{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 12px;
+  text-align:center;
+}
+.stat-n{font-size:28px;font-weight:900;color:var(--accent)}
+.stat-l{font-size:11px;color:var(--txt2);margin-top:2px;line-height:1.3}
+
+/* ─── FORM ────────────────────────────────────────── */
+.fgrp{margin-bottom:12px}
+.flbl{
+  font-size:12px;font-weight:600;color:var(--txt2);
+  display:block;margin-bottom:5px;
+}
+.finp{
+  width:100%;
+  background:var(--bg3);
+  border:1.5px solid var(--border);
+  color:var(--txt);
+  padding:11px 13px;
+  border-radius:var(--r-sm);
+  font-size:14px;
+  transition:border-color var(--trans);
+  outline:none;
+  appearance:none;-webkit-appearance:none;
+}
+.finp:focus{border-color:var(--accent)}
+textarea.finp{resize:vertical;min-height:72px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+
+/* ─── BUTTONS ─────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 18px;border-radius:var(--r-sm);
+  font-size:14px;font-weight:700;
+  transition:all var(--trans);border:none;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-success{background:var(--acc2);color:#fff}
+.btn-success:hover{filter:brightness(1.1)}
+.btn-ghost{background:var(--bg3);border:1.5px solid var(--border);color:var(--txt2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(232,69,90,0.12);border:1.5px solid rgba(232,69,90,0.3);color:var(--acc4)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+/* ─── CRITERIA SECTION ────────────────────────────── */
+.axis-block{
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+.axis-head{
+  padding:12px 14px;
+  display:flex;align-items:center;gap:8px;
+  font-weight:800;font-size:14px;
+}
+.axis-head .en{font-size:11px;color:var(--txt2);margin-inline-start:auto;font-weight:400}
+.crit-item{
+  display:flex;align-items:center;
+  padding:11px 14px;
+  border-top:1px solid var(--border);
+  gap:10px;
+  transition:background var(--trans);
+}
+.crit-item:active{background:var(--bg3)}
+.crit-label{flex:1;font-size:13px;line-height:1.4}
+.crit-label .en-lbl{display:block;font-size:11px;color:var(--txt2);margin-top:1px}
+
+/* ─── STAR BUTTONS (touch-friendly) ──────────────── */
+.stars{display:flex;gap:5px;flex-shrink:0}
+.star{
+  width:38px;height:38px;
+  border-radius:8px;
+  border:1.5px solid var(--border2);
+  background:var(--bg3);
+  color:var(--txt2);
+  font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+  /* touch-friendly */
+  -webkit-user-select:none;user-select:none;
+}
+.star.on{
+  background:var(--acc3);
+  border-color:var(--acc3);
+  color:#fff;
+  transform:scale(1.08);
+}
+@media(max-width:380px){
+  .star{width:34px;height:34px;font-size:13px;border-radius:6px}
+  .stars{gap:3px}
+}
+
+/* ─── SCORE CIRCLE ────────────────────────────────── */
+.score-wrap{text-align:center;padding:20px 0 10px}
+.score-ring{
+  width:110px;height:110px;
+  border-radius:50%;
+  background:conic-gradient(var(--accent) calc(var(--p,0)*1%),var(--bg3) 0);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;
+  position:relative;
+}
+.score-ring::after{
+  content:'';position:absolute;
+  inset:8px;border-radius:50%;background:var(--bg2);
+}
+.score-inner{
+  position:relative;z-index:1;
+  text-align:center;line-height:1;
+}
+.score-num{font-size:28px;font-weight:900;color:var(--accent)}
+.score-den{font-size:12px;color:var(--txt2)}
+.score-detail{font-size:12px;color:var(--txt3);margin-top:6px}
+
+/* ─── BADGE ───────────────────────────────────────── */
+.badge{
+  display:inline-block;
+  padding:4px 10px;border-radius:20px;
+  font-size:12px;font-weight:700;
+}
+.b-gold{background:rgba(255,208,96,0.15);color:var(--gold);border:1px solid rgba(255,208,96,0.3)}
+.b-green{background:rgba(0,201,160,0.13);color:var(--acc2);border:1px solid rgba(0,201,160,0.3)}
+.b-blue{background:rgba(46,126,247,0.13);color:var(--accent);border:1px solid rgba(46,126,247,0.3)}
+.b-red{background:rgba(232,69,90,0.13);color:var(--acc4);border:1px solid rgba(232,69,90,0.3)}
+.b-tch{background:rgba(46,126,247,0.13);color:var(--accent);border:1px solid rgba(46,126,247,0.3)}
+.b-adm{background:rgba(0,201,160,0.13);color:var(--acc2);border:1px solid rgba(0,201,160,0.3)}
+
+/* ─── PROGRESS BAR ────────────────────────────────── */
+.prog{background:var(--bg3);border-radius:4px;height:7px;overflow:hidden}
+.progb{height:100%;border-radius:4px;transition:width .4s ease}
+
+/* ─── TABLE ───────────────────────────────────────── */
+.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:400px}
+th{
+  background:var(--bg3);
+  padding:10px 12px;
+  text-align:inherit;
+  color:var(--txt2);font-weight:700;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+td{
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+tr:last-child td{border-bottom:none}
+
+/* ─── VISIT TRACKER ───────────────────────────────── */
+.vrow{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.vrow:last-child{border-bottom:none}
+.vname{font-size:13px;font-weight:700;min-width:0;flex:1}
+.vdept{font-size:11px;color:var(--txt2)}
+.wpills{display:flex;gap:5px;flex-wrap:wrap}
+.wpill{
+  padding:4px 9px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--bg3);border:1px solid var(--border);color:var(--txt3);
+}
+.wpill.done{background:rgba(0,201,160,0.12);border-color:var(--acc2);color:var(--acc2)}
+
+/* ─── AXIS SUMMARY CARD ───────────────────────────── */
+.ax-sum{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px;margin-bottom:8px;
+}
+.ax-sum-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ax-sum-name{font-size:13px;font-weight:700}
+.ax-sum-pct{font-size:13px;font-weight:900;color:var(--accent)}
+
+/* ─── ALERTS ──────────────────────────────────────── */
+.alert{
+  padding:12px 14px;border-radius:var(--r-sm);
+  font-size:13px;margin-bottom:12px;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.a-info{background:rgba(46,126,247,0.09);border:1px solid rgba(46,126,247,0.2);color:var(--accent)}
+.a-ok{background:rgba(0,201,160,0.09);border:1px solid rgba(0,201,160,0.2);color:var(--acc2)}
+
+/* ─── PERM TAGS ───────────────────────────────────── */
+.ptag{
+  display:inline-block;
+  padding:3px 7px;border-radius:5px;
+  font-size:10px;font-weight:700;
+  margin:2px;
+}
+.ptag.on{background:rgba(0,201,160,0.15);color:var(--acc2)}
+.ptag.off{background:var(--bg3);color:var(--txt3);opacity:0.6}
+
+/* ─── CHECKBOX STYLED ────────────────────────────── */
+.perm-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.perm-cb{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg3);border:1.5px solid var(--border);
+  border-radius:8px;padding:8px 12px;
+  cursor:pointer;font-size:13px;transition:all var(--trans);
+}
+.perm-cb input[type=checkbox]{
+  width:16px;height:16px;accent-color:var(--accent);cursor:pointer;
+}
+.perm-cb:has(input:checked){border-color:var(--accent);background:rgba(46,126,247,0.08)}
+
+/* ─── MODAL ───────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.6);
+  display:none;align-items:flex-end;justify-content:center;
+  padding:0;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;
+  padding:20px 18px 32px;
+  width:100%;max-width:600px;
+  max-height:88vh;overflow-y:auto;
+  animation:slideUp .28s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{
+  width:40px;height:4px;background:var(--border2);
+  border-radius:2px;margin:0 auto 16px;
+}
+.modal-title{font-size:16px;font-weight:900;margin-bottom:16px}
+
+/* ─── LOGIN CARD ──────────────────────────────────── */
+.lcard{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:32px 24px;
+  width:100%;max-width:380px;
+  box-shadow:var(--card-sh);
+  animation:fadeIn .3s ease;
+}
+.lcard-ico{
+  width:64px;height:64px;
+  background:var(--logo-g);
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin:0 auto 14px;
+}
+.lcard-title{font-size:20px;font-weight:900;text-align:center}
+.lcard-sub{font-size:12px;color:var(--txt2);text-align:center;margin-top:4px;margin-bottom:24px}
+.lerr{
+  background:rgba(232,69,90,0.1);
+  border:1px solid rgba(232,69,90,0.3);
+  color:var(--acc4);
+  padding:9px 12px;border-radius:var(--r-sm);
+  font-size:12px;margin-top:10px;text-align:center;
+  display:none;
+}
+.lhint{
+  text-align:center;font-size:11px;color:var(--txt3);
+  margin-top:14px;line-height:1.6;
+}
+
+/* ─── TOAST ───────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0) + 10px);
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--bg2);border:1px solid var(--border2);
+  color:var(--txt);padding:10px 20px;
+  border-radius:30px;font-size:13px;font-weight:700;
+  z-index:999;opacity:0;transition:all .3s;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── REPORT PRINT ────────────────────────────────── */
+@media print{
+  .topbar,.botnav,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:1px solid #ddd;background:#fff;box-shadow:none}
+  .main{padding:0;max-width:100%}
+  .page{display:block!important}
+  .score-ring{background:none!important;border:2px solid #333}
+  .score-ring::after{background:#fff}
+}
+
+/* ─── DIVIDER ─────────────────────────────────────── */
+.div{height:1px;background:var(--border);margin:14px 0}
+
+/* ─── THEME TOGGLE ANIMATION ─────────────────────── */
+.icon-btn.theme-active{color:var(--acc3)}
+
+/* ─── REPORT HEADER ───────────────────────────────── */
+.rpt-header{
+  background:linear-gradient(135deg,var(--accent),var(--acc2));
+  border-radius:var(--r);padding:24px 20px;
+  color:#fff;text-align:center;margin-bottom:14px;
+}
+.rpt-header .rh-title{font-size:13px;opacity:0.85;margin-bottom:4px}
+.rpt-header .rh-name{font-size:20px;font-weight:900;margin-bottom:2px}
+.rpt-header .rh-meta{font-size:12px;opacity:0.75;margin-bottom:20px}
+.rpt-header .rh-score{font-size:56px;font-weight:900;line-height:1}
+.rpt-header .rh-max{font-size:14px;opacity:0.75}
+.rpt-header .rh-badge{
+  display:inline-block;margin-top:10px;
+  background:rgba(255,255,255,0.25);
+  color:#fff;border-radius:20px;
+  padding:5px 18px;font-size:14px;font-weight:800;
+}
+
+/* ─── EMPTY STATE ─────────────────────────────────── */
+.empty{
+  text-align:center;padding:40px 20px;
+  color:var(--txt3);font-size:14px;
+}
+.empty .e-ico{font-size:40px;margin-bottom:10px}
+
+/* ─── INFO ROW ────────────────────────────────────── */
+.info-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--txt2)}
+.info-val{font-weight:700}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="loginWrap">
+  <div class="lcard">
+    <div class="lcard-ico">🎯</div>
+    <div class="lcard-title">مركز التميز</div>
+    <div class="lcard-sub">نظام تقييم المعلمين والإداريين<br>Teacher & Staff Evaluation System</div>
+    <div class="fgrp">
+      <label class="flbl">اسم المستخدم | Username</label>
+      <input id="lu" type="text" class="finp" placeholder="admin" autocomplete="username" autocapitalize="none"/>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">كلمة المرور | Password</label>
+      <input id="lp" type="password" class="finp" placeholder="••••••" autocomplete="current-password"/>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">
+      دخول &nbsp; Login →
+    </button>
+    <div class="lerr" id="lerr">❌ بيانات غير صحيحة | Wrong credentials</div>
+    <div class="lhint">
+      admin / admin123<br>
+      evaluator / eval456 &nbsp;|&nbsp; viewer / view789
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="appWrap">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">🎯</div>
+      <div>
+        <div class="topbar-name">مركز التميز | COC</div>
+        <div class="topbar-role" id="roleLabel">—</div>
+      </div>
+    </div>
+    <div class="topbar-acts">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">☀️</button>
+      <button class="icon-btn" onclick="toggleLang()" title="Language">🌐</button>
+      <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="pg-dash">
+      <div class="ptitle">📊 <span class="t" data-ar="لوحة المتابعة" data-en="Dashboard">لوحة المتابعة</span><span class="sub" id="dashMonth"></span></div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-n" id="ds1">0</div><div class="stat-l t" data-ar="إجمالي الموظفين" data-en="Total Staff">إجمالي الموظفين</div></div>
+        <div class="stat-box"><div class="stat-n" id="ds2" style="color:var(--acc2)">0</div><div class="stat-l t" data-ar="تقييمات الشهر" data-en="This Month">تقييمات الشهر</div></div>
+        <div class="stat-box"><div class="stat-n" id="ds3" style="color:var(--acc3)">—</div><div class="stat-l t" data-ar="متوسط الدرجات" data-en="Average Score">متوسط الدرجات</div></div>
+        <div class="stat-box"><div class="stat-n" id="ds4" style="color:var(--gold)">0</div><div class="stat-l t" data-ar="ممتاز" data-en="Excellent">ممتاز</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 <span class="t" data-ar="متابعة الزيارات الشهرية" data-en="Monthly Visit Tracking">متابعة الزيارات الشهرية</span></div>
+        <div id="visitTracker"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 <span class="t" data-ar="أفضل الأداءات" data-en="Top Performers">أفضل الأداءات</span></div>
+        <div id="topPerf"></div>
+      </div>
+    </div>
+
+    <!-- ── NEW EVAL ── -->
+    <div class="page" id="pg-eval">
+      <div class="ptitle">✏️ <span class="t" data-ar="تقييم جديد" data-en="New Evaluation">تقييم جديد</span></div>
+
+      <div class="card">
+        <div class="card-title t" data-ar="بيانات الزيارة" data-en="Visit Info">بيانات الزيارة</div>
+        <div class="fgrp">
+          <label class="flbl t" data-ar="الموظف" data-en="Staff">الموظف</label>
+          <select id="ePerson" class="finp" onchange="onPersonChange()">
+            <option value="">— <span class="t" data-ar="اختر..." data-en="Select...">اختر...</span></option>
+          </select>
+        </div>
+        <div class="g2">
+          <div class="fgrp">
+            <label class="flbl t" data-ar="نوع التقييم" data-en="Type">نوع التقييم</label>
+            <select id="eType" class="finp" onchange="switchForm()">
+              <option value="teacher">معلم | Teacher</option>
+              <option value="admin">إداري | Admin</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl t" data-ar="الأسبوع" data-en="Week">الأسبوع</label>
+            <select id="eWeek" class="finp">
+              <option value="1">أسبوع 1 | W1</option>
+              <option value="2">أسبوع 2 | W2</option>
+              <option value="3">أسبوع 3 | W3</option>
+              <option value="4">أسبوع 4 | W4</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl t" data-ar="التاريخ" data-en="Date">التاريخ</label>
+            <input id="eDate" type="date" class="finp"/>
+          </div>
+          <div class="fgrp">
+            <label class="flbl t" data-ar="التخصص / القسم" data-en="Dept">التخصص / القسم</label>
+            <input id="eSpec" type="text" class="finp" placeholder="تشغيل معادن..."/>
+          </div>
+        </div>
+        <div class="fgrp">
+          <label class="flbl t" data-ar="مكان التقييم" data-en="Location">مكان التقييم</label>
+          <input id="eLoc" type="text" class="finp" placeholder="ورشة CNC / المكتب..."/>
+        </div>
+      </div>
+
+      <!-- TEACHER CRITERIA -->
+      <div id="teacherForm"><div id="tCriteria"></div></div>
+      <!-- ADMIN CRITERIA -->
+      <div id="adminForm" style="display:none"><div id="aCriteria"></div></div>
+
+      <!-- NOTES -->
+      <div class="card">
+        <div class="card-title t" data-ar="الملاحظات" data-en="Notes">الملاحظات</div>
+        <div class="fgrp">
+          <label class="flbl">✅ <span class="t" data-ar="نقاط القوة" data-en="Strengths">نقاط القوة</span></label>
+          <textarea id="eStr" class="finp" placeholder="..."></textarea>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">📈 <span class="t" data-ar="نقاط التطوير" data-en="Areas to Improve">نقاط التطوير</span></label>
+          <textarea id="eImp" class="finp" placeholder="..."></textarea>
+        </div>
+      </div>
+
+      <!-- SCORE PREVIEW -->
+      <div class="card">
+        <div class="card-title" style="justify-content:center">
+          <span class="t" data-ar="النتيجة الآنية" data-en="Live Score">النتيجة الآنية</span>
+        </div>
+        <div class="score-wrap">
+          <div class="score-ring" id="scoreRing" style="--p:0">
+            <div class="score-inner">
+              <div class="score-num" id="scoreNum">0</div>
+              <div class="score-den">/100</div>
+            </div>
+          </div>
+          <span class="badge" id="scoreGrade">—</span>
+          <div class="score-detail" id="scoreDetail"></div>
+        </div>
+      </div>
+
+      <div class="btn-row no-print">
+        <button class="btn btn-success" onclick="saveEval()" style="flex:1">💾 <span class="t" data-ar="حفظ التقييم" data-en="Save">حفظ التقييم</span></button>
+        <button class="btn btn-ghost" onclick="resetForm()">🔄</button>
+      </div>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <div class="page" id="pg-hist">
+      <div class="ptitle">📋 <span class="t" data-ar="سجل التقييمات" data-en="History">سجل التقييمات</span></div>
+      <div class="card no-print">
+        <div class="g2">
+          <div class="fgrp">
+            <label class="flbl t" data-ar="الموظف" data-en="Staff">الموظف</label>
+            <select id="fPerson" class="finp" onchange="renderHist()">
+              <option value="" class="t" data-ar="الكل" data-en="All">الكل</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl t" data-ar="الشهر" data-en="Month">الشهر</label>
+            <input id="fMonth" type="month" class="finp" onchange="renderHist()"/>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="twrap">
+          <table>
+            <thead><tr>
+              <th class="t" data-ar="الاسم" data-en="Name">الاسم</th>
+              <th class="t" data-ar="أسبوع" data-en="Wk">أسبوع</th>
+              <th class="t" data-ar="الدرجة" data-en="Score">الدرجة</th>
+              <th class="t" data-ar="التقدير" data-en="Grade">التقدير</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="histTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div class="page" id="pg-rpt">
+      <div class="ptitle">📄 <span class="t" data-ar="التقارير الشهرية" data-en="Reports">التقارير الشهرية</span></div>
+      <div class="card no-print">
+        <div class="g2">
+          <div class="fgrp">
+            <label class="flbl t" data-ar="الموظف" data-en="Staff">الموظف</label>
+            <select id="rPerson" class="finp" onchange="genReport()">
+              <option value="">—</option>
+            </select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl t" data-ar="الشهر" data-en="Month">الشهر</label>
+            <input id="rMonth" type="month" class="finp" onchange="genReport()"/>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm no-print" onclick="window.print()">🖨️ <span class="t" data-ar="طباعة / PDF" data-en="Print / PDF">طباعة / PDF</span></button>
+      </div>
+      <div id="rptContent">
+        <div class="alert a-info">ℹ️ <span class="t" data-ar="اختر موظفاً وشهراً" data-en="Select staff and month">اختر موظفاً وشهراً</span></div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS (staff + users) ── -->
+    <div class="page" id="pg-cfg">
+      <div class="ptitle">⚙️ <span class="t" data-ar="الإعدادات" data-en="Settings">الإعدادات</span></div>
+
+      <!-- STAFF MGMT -->
+      <div class="card" id="staffSection">
+        <div class="card-title">👥 <span class="t" data-ar="إدارة الموظفين" data-en="Staff Management">إدارة الموظفين</span></div>
+        <div class="g2">
+          <div class="fgrp"><label class="flbl t" data-ar="الاسم" data-en="Name">الاسم</label><input id="sName" type="text" class="finp"/></div>
+          <div class="fgrp"><label class="flbl t" data-ar="النوع" data-en="Type">النوع</label>
+            <select id="sType" class="finp">
+              <option value="teacher">معلم | Teacher</option>
+              <option value="admin">إداري | Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgrp"><label class="flbl t" data-ar="القسم / التخصص" data-en="Dept">القسم / التخصص</label><input id="sDept" type="text" class="finp"/></div>
+        <button class="btn btn-success btn-sm" onclick="addStaff()">➕ <span class="t" data-ar="إضافة" data-en="Add">إضافة</span></button>
+        <div class="div"></div>
+        <div class="twrap"><table>
+          <thead><tr>
+            <th class="t" data-ar="الاسم" data-en="Name">الاسم</th>
+            <th class="t" data-ar="النوع" data-en="Type">النوع</th>
+            <th class="t" data-ar="القسم" data-en="Dept">القسم</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="staffTbl"></tbody>
+        </table></div>
+      </div>
+
+      <!-- USER MGMT (admin only) -->
+      <div class="card" id="userSection" style="display:none">
+        <div class="card-title">🔐 <span class="t" data-ar="إدارة الحسابات" data-en="User Management">إدارة الحسابات</span></div>
+        <div class="g2">
+          <div class="fgrp"><label class="flbl t" data-ar="اسم المستخدم" data-en="Username">اسم المستخدم</label><input id="uUser" type="text" class="finp" autocapitalize="none"/></div>
+          <div class="fgrp"><label class="flbl t" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="uPass" type="text" class="finp"/></div>
+        </div>
+        <div class="fgrp"><label class="flbl t" data-ar="الاسم الكامل" data-en="Display Name">الاسم الكامل</label><input id="uDisp" type="text" class="finp"/></div>
+        <div class="card-title" style="margin-bottom:8px">🔑 <span class="t" data-ar="الصلاحيات" data-en="Permissions">الصلاحيات</span></div>
+        <div class="perm-grid">
+          <label class="perm-cb"><input type="checkbox" id="p_eval"/> <span class="t" data-ar="تقييم" data-en="Evaluate">تقييم</span></label>
+          <label class="perm-cb"><input type="checkbox" id="p_rpt"/> <span class="t" data-ar="تقارير" data-en="Reports">تقارير</span></label>
+          <label class="perm-cb"><input type="checkbox" id="p_staff"/> <span class="t" data-ar="إدارة موظفين" data-en="Manage Staff">إدارة موظفين</span></label>
+          <label class="perm-cb"><input type="checkbox" id="p_del"/> <span class="t" data-ar="حذف" data-en="Delete">حذف</span></label>
+          <label class="perm-cb"><input type="checkbox" id="p_usr"/> <span class="t" data-ar="إدارة حسابات" data-en="Manage Users">إدارة حسابات</span></label>
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="createUser()">➕ <span class="t" data-ar="إنشاء حساب" data-en="Create Account">إنشاء حساب</span></button>
+        <div class="div"></div>
+        <div class="twrap"><table>
+          <thead><tr>
+            <th class="t" data-ar="المستخدم" data-en="User">المستخدم</th>
+            <th class="t" data-ar="الاسم" data-en="Name">الاسم</th>
+            <th class="t" data-ar="الصلاحيات" data-en="Perms">الصلاحيات</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="usersTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="botnav">
+    <button class="bnitem active" id="bn-dash" onclick="showPage('dash')">
+      <span class="bnico">📊</span>
+      <span class="t" data-ar="الرئيسية" data-en="Home">الرئيسية</span>
+    </button>
+    <button class="bnitem" id="bn-eval" onclick="showPage('eval')">
+      <span class="bnico">✏️</span>
+      <span class="t" data-ar="تقييم" data-en="Eval">تقييم</span>
+    </button>
+    <button class="bnitem" id="bn-hist" onclick="showPage('hist')">
+      <span class="bnico">📋</span>
+      <span class="t" data-ar="سجل" data-en="History">سجل</span>
+    </button>
+    <button class="bnitem" id="bn-rpt" onclick="showPage('rpt')">
+      <span class="bnico">📄</span>
+      <span class="t" data-ar="تقارير" data-en="Reports">تقارير</span>
+    </button>
+    <button class="bnitem" id="bn-cfg" onclick="showPage('cfg')">
+      <span class="bnico">⚙️</span>
+      <span class="t" data-ar="إعدادات" data-en="Settings">إعدادات</span>
+    </button>
+  </nav>
+
+</div><!-- /appWrap -->
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <button class="btn btn-ghost btn-full" style="margin-top:14px" onclick="closeModal()">✖ <span class="t" data-ar="إغلاق" data-en="Close">إغلاق</span></button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════
+// STORAGE HELPERS
+// ══════════════════════════════════════════════
+const ld = (k,d)=>{ try{return JSON.parse(localStorage.getItem(k))??d}catch{return d} };
+const sv = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let lang = ld('coc_lang','ar');
+let theme = ld('coc_theme','dark');
+let curUser = null;
+
+let users = ld('coc_users',{
+  admin:     { pass:'admin123',    disp:'المدير | Admin',    perms:{can_evaluate:true,can_report:true,can_manage_staff:true,can_delete:true,can_manage_users:true} },
+  evaluator: { pass:'eval456',     disp:'المقيّم | Evaluator',perms:{can_evaluate:true,can_report:true,can_manage_staff:false,can_delete:false,can_manage_users:false} },
+  viewer:    { pass:'view789',     disp:'المشاهد | Viewer',  perms:{can_evaluate:false,can_report:true,can_manage_staff:false,can_delete:false,can_manage_users:false} }
+});
+
+let staff = ld('coc_staff',[
+  {id:1,name:'نجلاء بنداري أحمد',type:'teacher',dept:'تشغيل معادن'},
+  {id:2,name:'محمد علي حسن',     type:'teacher',dept:'كهرباء صناعية'},
+  {id:3,name:'سارة أحمد محمود',  type:'admin',  dept:'الإدارة'},
+  {id:4,name:'خالد عبد الرحمن',  type:'teacher',dept:'ميكاترونيك'},
+  {id:5,name:'فاطمة عبد الله',   type:'admin',  dept:'شؤون الطلاب'}
+]);
+
+let evals = ld('coc_evals',[]);
+let nxtId = ld('coc_nxt',200);
+
+// ══════════════════════════════════════════════
+// CRITERIA DATA
+// ══════════════════════════════════════════════
+const TC = [
+  { ar:'التخطيط والإعداد',    en:'Planning & Prep',       emoji:'📋', color:'#2e7ef7',
+    items:[
+      {ar:'وضوح أهداف الحصة',en:'Lesson objectives'},
+      {ar:'إعداد المادة العلمية',en:'Material preparation'},
+      {ar:'دفاتر الغياب والتقييمات',en:'Attendance registers'},
+      {ar:'تجهيز الوسائل',en:'Tools setup'},
+      {ar:'إدارة الوقت',en:'Time management'}
+    ]},
+  { ar:'الأداء التدريسي',     en:'Teaching Performance',  emoji:'🎓', color:'#00c9a0',
+    items:[
+      {ar:'وضوح الشرح',en:'Clarity of explanation'},
+      {ar:'تنوع الاستراتيجيات',en:'Strategy variety'},
+      {ar:'ربط النظري بالعملي',en:'Theory-practice link'},
+      {ar:'طرح الأسئلة',en:'Questioning skills'},
+      {ar:'تحفيز الطلاب',en:'Student motivation'}
+    ]},
+  { ar:'إدارة الحصة',         en:'Classroom Management',  emoji:'🏫', color:'#f0a020',
+    items:[
+      {ar:'ضبط الصف',en:'Classroom discipline'},
+      {ar:'السلامة المهنية',en:'Safety compliance'},
+      {ar:'تنظيم المكان',en:'Environment order'},
+      {ar:'الفروق الفردية',en:'Individual differences'}
+    ]},
+  { ar:'تقييم الطلاب',        en:'Student Assessment',    emoji:'📝', color:'#a855f7',
+    items:[
+      {ar:'تنوع أساليب التقييم',en:'Assessment variety'},
+      {ar:'التغذية الراجعة',en:'Feedback quality'},
+      {ar:'تحقق الأهداف',en:'Objective achievement'}
+    ]},
+  { ar:'المهارات المهنية',    en:'Professional Skills',   emoji:'⭐', color:'#e8455a',
+    items:[
+      {ar:'الثقة بالنفس',en:'Confidence'},
+      {ar:'الالتزام المهني',en:'Commitment'},
+      {ar:'التطوير الذاتي',en:'Self-development'}
+    ]}
+];
+
+const AC = [
+  { ar:'الكفاءة الإدارية',    en:'Admin Efficiency',      emoji:'🗂️', color:'#2e7ef7',
+    items:[
+      {ar:'تنظيم الملفات والسجلات',en:'File organization'},
+      {ar:'الالتزام بالمواعيد',en:'Punctuality'},
+      {ar:'إنجاز المهام في الوقت',en:'Task completion'},
+      {ar:'اتباع الإجراءات',en:'Following procedures'}
+    ]},
+  { ar:'مهارات التواصل',      en:'Communication',         emoji:'💬', color:'#00c9a0',
+    items:[
+      {ar:'التعامل مع الزملاء',en:'Colleague interaction'},
+      {ar:'التعامل مع المراجعين',en:'Visitor interaction'},
+      {ar:'وضوح التقارير',en:'Report clarity'}
+    ]},
+  { ar:'الكفاءة المهنية',     en:'Professional Competency',emoji:'🏆', color:'#f0a020',
+    items:[
+      {ar:'الخبرة والمهارة',en:'Expertise & skill'},
+      {ar:'حل المشكلات',en:'Problem solving'},
+      {ar:'المبادرة والإبداع',en:'Initiative & creativity'}
+    ]},
+  { ar:'الالتزام المهني',     en:'Prof. Commitment',       emoji:'✅', color:'#a855f7',
+    items:[
+      {ar:'الحضور والانضباط',en:'Attendance & discipline'},
+      {ar:'العمل الجماعي',en:'Teamwork'},
+      {ar:'التطوير المستمر',en:'Continuous development'}
+    ]}
+];
+
+// ══════════════════════════════════════════════
+// SCORE CALCULATION (FIXED)
+// ══════════════════════════════════════════════
+function getItemScore(px, ai, ii) {
+  // IDs are: px_ai_ii_v  (e.g. tf_2_1_4)
+  // Find highest star with class "on"
+  for (let v = 5; v >= 1; v--) {
+    const el = document.getElementById(`${px}_${ai}_${ii}_${v}`);
+    if (el && el.classList.contains('on')) return v;
+  }
+  return 0;
+}
+
+function calcScore(px, criteria) {
+  let tot = 0, mx = 0;
+  criteria.forEach((ax, ai) => {
+    ax.items.forEach((_, ii) => {
+      mx += 5;
+      tot += getItemScore(px, ai, ii);
+    });
+  });
+  return { tot, mx, score: mx > 0 ? Math.round(tot/mx*100) : 0 };
+}
+
+function getAxisScores(px, criteria) {
+  return criteria.map((ax, ai) => {
+    let raw = 0, mx = ax.items.length * 5;
+    ax.items.forEach((_, ii) => { raw += getItemScore(px, ai, ii); });
+    const pct = mx > 0 ? Math.round(raw/mx*100) : 0;
+    return { ar: ax.ar, en: ax.en, emoji: ax.emoji, color: ax.color, raw, mx, pct };
+  });
+}
+
+// ══════════════════════════════════════════════
+// GRADE
+// ══════════════════════════════════════════════
+function grade(s) {
+  if (s >= 90) return { ar:'ممتاز',     en:'Excellent',    cls:'b-gold' };
+  if (s >= 80) return { ar:'جيد جداً',  en:'Very Good',    cls:'b-green' };
+  if (s >= 70) return { ar:'جيد',       en:'Good',         cls:'b-blue' };
+  return            { ar:'يحتاج تطوير',en:'Needs Work',   cls:'b-red' };
+}
+
+// ══════════════════════════════════════════════
+// THEME & LANGUAGE
+// ══════════════════════════════════════════════
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  sv('coc_theme', theme);
+  applyTheme();
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('ltr', lang === 'en');
+  document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  document.querySelectorAll('.t[data-ar]').forEach(el => {
+    el.textContent = lang === 'ar' ? el.dataset.ar : el.dataset.en;
+  });
+}
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  sv('coc_lang', lang);
+  applyLang();
+  renderHist();
+  updateDash();
+}
+
+// Apply on load
+applyTheme();
+applyLang();
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+document.getElementById('lp').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('lu').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value.trim();
+  if (users[u] && users[u].pass === p) {
+    curUser = { username:u, ...users[u] };
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('appWrap').style.display = 'flex';
+    document.getElementById('roleLabel').textContent = curUser.disp;
+    applyPerms();
+    initApp();
+  } else {
+    document.getElementById('lerr').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  curUser = null;
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('appWrap').style.display = 'none';
+  document.getElementById('lu').value = '';
+  document.getElementById('lp').value = '';
+  document.getElementById('lerr').style.display = 'none';
+}
+
+function hasPerm(p) { return curUser?.perms?.[p] === true; }
+
+function applyPerms() {
+  // Show/hide tabs
+  document.getElementById('bn-eval').style.display = hasPerm('can_evaluate') ? '' : 'none';
+  document.getElementById('userSection').style.display = hasPerm('can_manage_users') ? '' : 'none';
+  document.getElementById('staffSection').style.display = hasPerm('can_manage_staff') ? '' : 'none';
+  // If neither staff nor users, hide cfg tab
+  if (!hasPerm('can_manage_staff') && !hasPerm('can_manage_users')) {
+    document.getElementById('bn-cfg').style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+const PAGES = ['dash','eval','hist','rpt','cfg'];
+function showPage(id) {
+  PAGES.forEach(p => {
+    document.getElementById('pg-'+p).classList.toggle('active', p===id);
+    document.getElementById('bn-'+p)?.classList.toggle('active', p===id);
+  });
+  if (id==='dash') updateDash();
+  if (id==='hist') renderHist();
+  if (id==='cfg')  { renderStaffTbl(); renderUsersTbl(); }
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function initApp() {
+  document.getElementById('eDate').value = new Date().toISOString().split('T')[0];
+  const m = new Date().toISOString().slice(0,7);
+  document.getElementById('fMonth').value = m;
+  document.getElementById('rMonth').value = m;
+
+  populateSels();
+  buildCriteria('tCriteria','tf',TC);
+  buildCriteria('aCriteria','af',AC);
+  switchForm();
+  updateDash();
+
+  // Set month label
+  const now = new Date();
+  document.getElementById('dashMonth').textContent =
+    now.toLocaleDateString(lang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric'});
+}
+
+function populateSels() {
+  ['ePerson','fPerson','rPerson'].forEach(sid => {
+    const sel = document.getElementById(sid);
+    const first = sel.options[0].cloneNode(true);
+    sel.innerHTML = '';
+    sel.appendChild(first);
+    staff.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = s.name + ' (' + (s.type==='teacher'?'معلم':'إداري') + ')';
+      sel.appendChild(o);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+// BUILD CRITERIA
+// ══════════════════════════════════════════════
+function buildCriteria(cid, px, criteria) {
+  const cont = document.getElementById(cid);
+  cont.innerHTML = '';
+
+  criteria.forEach((ax, ai) => {
+    const block = document.createElement('div');
+    block.className = 'axis-block';
+
+    const head = document.createElement('div');
+    head.className = 'axis-head';
+    head.style.background = ax.color + '22';
+    head.style.borderBottom = `2px solid ${ax.color}44`;
+    head.innerHTML = `<span>${ax.emoji}</span><span style="color:${ax.color}">${ax.ar}</span><span class="en">${ax.en}</span>`;
+    block.appendChild(head);
+
+    ax.items.forEach((item, ii) => {
+      const row = document.createElement('div');
+      row.className = 'crit-item';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'crit-label';
+      lbl.innerHTML = item.ar + '<span class="en-lbl">' + item.en + '</span>';
+
+      const stars = document.createElement('div');
+      stars.className = 'stars';
+
+      for (let v = 1; v <= 5; v++) {
+        const btn = document.createElement('button');
+        btn.className = 'star';
+        btn.id = `${px}_${ai}_${ii}_${v}`;
+        btn.textContent = v;
+        btn.dataset.px = px; btn.dataset.ai = ai; btn.dataset.ii = ii; btn.dataset.v = v;
+        btn.addEventListener('click', onStarClick);
+        btn.type = 'button';
+        stars.appendChild(btn);
+      }
+
+      row.appendChild(lbl);
+      row.appendChild(stars);
+      block.appendChild(row);
+    });
+
+    cont.appendChild(block);
+  });
+}
+
+function onStarClick() {
+  const { px, ai, ii, v } = this.dataset;
+  const val = parseInt(v);
+  // Update all stars in this row
+  for (let x = 1; x <= 5; x++) {
+    const el = document.getElementById(`${px}_${ai}_${ii}_${x}`);
+    if (el) el.classList.toggle('on', x <= val);
+  }
+  liveScore();
+}
+
+function liveScore() {
+  const isAdm = document.getElementById('eType').value === 'admin';
+  const px = isAdm ? 'af' : 'tf';
+  const cr = isAdm ? AC : TC;
+  const { tot, mx, score } = calcScore(px, cr);
+  document.getElementById('scoreRing').style.setProperty('--p', score);
+  document.getElementById('scoreNum').textContent = score;
+  const g = grade(score);
+  const el = document.getElementById('scoreGrade');
+  el.textContent = g.ar + ' | ' + g.en;
+  el.className = 'badge ' + g.cls;
+  document.getElementById('scoreDetail').textContent =
+    `${tot} / ${mx} ${lang==='ar'?'درجة خام':'raw points'}`;
+}
+
+function onPersonChange() {
+  const sid = parseInt(document.getElementById('ePerson').value);
+  if (!sid) return;
+  const s = staff.find(x => x.id === sid);
+  if (s) {
+    document.getElementById('eType').value = s.type;
+    document.getElementById('eSpec').value = s.dept;
+    switchForm();
+  }
+}
+
+function switchForm() {
+  const t = document.getElementById('eType').value;
+  document.getElementById('teacherForm').style.display = t === 'teacher' ? '' : 'none';
+  document.getElementById('adminForm').style.display = t === 'admin' ? '' : 'none';
+  liveScore();
+}
+
+// ══════════════════════════════════════════════
+// SAVE EVAL
+// ══════════════════════════════════════════════
+function saveEval() {
+  const pid = parseInt(document.getElementById('ePerson').value);
+  if (!pid) { toast('⚠️ ' + (lang==='ar'?'اختر الموظف':'Select staff')); return; }
+  if (!hasPerm('can_evaluate')) { toast('⛔ No permission'); return; }
+
+  const isAdm = document.getElementById('eType').value === 'admin';
+  const px = isAdm ? 'af' : 'tf';
+  const cr = isAdm ? AC : TC;
+  const { tot, mx, score } = calcScore(px, cr);
+  const axisScores = getAxisScores(px, cr);
+
+  const ev = {
+    id: nxtId++,
+    personId: pid,
+    personName: staff.find(s=>s.id===pid)?.name,
+    type: document.getElementById('eType').value,
+    week: document.getElementById('eWeek').value,
+    date: document.getElementById('eDate').value,
+    spec: document.getElementById('eSpec').value,
+    loc: document.getElementById('eLoc').value,
+    score, rawTot: tot, rawMx: mx,
+    axisScores,
+    str: document.getElementById('eStr').value.trim(),
+    imp: document.getElementById('eImp').value.trim(),
+    evaluator: curUser.username,
+    ts: Date.now()
+  };
+
+  evals.push(ev);
+  sv('coc_evals', evals);
+  sv('coc_nxt', nxtId);
+  toast('✅ ' + (lang==='ar'?'تم حفظ التقييم':'Evaluation saved!'));
+  resetForm();
+  showPage('hist');
+}
+
+function resetForm() {
+  document.getElementById('ePerson').value = '';
+  document.getElementById('eSpec').value = '';
+  document.getElementById('eLoc').value = '';
+  document.getElementById('eStr').value = '';
+  document.getElementById('eImp').value = '';
+  document.querySelectorAll('.star.on').forEach(s=>s.classList.remove('on'));
+  liveScore();
+}
+
+// ══════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════
+function renderHist() {
+  const pf = document.getElementById('fPerson').value;
+  const mf = document.getElementById('fMonth').value;
+  let list = [...evals];
+  if (pf) list = list.filter(e=>e.personId==pf);
+  if (mf) list = list.filter(e=>e.date?.startsWith(mf));
+  list.sort((a,b)=>b.ts-a.ts);
+
+  const tb = document.getElementById('histTbl');
+  tb.innerHTML = '';
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="e-ico">📭</div>${lang==='ar'?'لا توجد تقييمات':'No evaluations'}</div></td></tr>`;
+    return;
+  }
+  list.forEach(ev => {
+    const g = grade(ev.score);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${ev.personName}</strong><br><span style="font-size:11px;color:var(--txt2)">${ev.date}</span></td>
+      <td style="text-align:center"><span class="badge b-blue" style="font-size:11px">${lang==='ar'?'أسبوع':'W'}${ev.week}</span></td>
+      <td style="text-align:center"><strong style="color:var(--acc3);font-size:16px">${ev.score}</strong><span style="color:var(--txt3);font-size:11px">/100</span></td>
+      <td><span class="badge ${g.cls}">${lang==='ar'?g.ar:g.en}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openDetail(${ev.id})">👁</button>
+        ${hasPerm('can_delete')?`<button class="btn btn-danger btn-sm" onclick="delEval(${ev.id})">🗑</button>`:''}
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function delEval(id) {
+  if (!confirm(lang==='ar'?'حذف التقييم؟':'Delete?')) return;
+  evals = evals.filter(e=>e.id!==id);
+  sv('coc_evals',evals);
+  renderHist();
+  updateDash();
+  toast('🗑 ' + (lang==='ar'?'تم الحذف':'Deleted'));
+}
+
+function openDetail(id) {
+  const ev = evals.find(e=>e.id===id);
+  if (!ev) return;
+  const g = grade(ev.score);
+  const axes = ev.axisScores.map(ax=>`
+    <div class="ax-sum">
+      <div class="ax-sum-top">
+        <div class="ax-sum-name">${ax.emoji||''} ${lang==='ar'?ax.ar:ax.en}</div>
+        <div class="ax-sum-pct">${ax.pct}%</div>
+      </div>
+      <div class="prog"><div class="progb" style="width:${ax.pct}%;background:${ax.color}"></div></div>
+    </div>`).join('');
+
+  document.getElementById('modalTitle').textContent = ev.personName;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:52px;font-weight:900;color:var(--acc3);line-height:1">${ev.score}</div>
+      <div style="color:var(--txt2);font-size:13px">/100 — ${ev.date} — ${lang==='ar'?'أسبوع':'Week'} ${ev.week}</div>
+      <span class="badge ${g.cls}" style="margin-top:8px;display:inline-block;font-size:14px">${lang==='ar'?g.ar:g.en}</span>
+      <div style="font-size:11px;color:var(--txt3);margin-top:6px">${ev.rawTot}/${ev.rawMx} raw</div>
+    </div>
+    ${axes}
+    ${ev.str?`<div class="alert a-ok" style="margin-top:12px">✅ ${ev.str}</div>`:''}
+    ${ev.imp?`<div class="alert a-info" style="margin-top:8px">📈 ${ev.imp}</div>`:''}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e=>{
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function updateDash() {
+  const m = new Date().toISOString().slice(0,7);
+  const mev = evals.filter(e=>e.date?.startsWith(m));
+  document.getElementById('ds1').textContent = staff.length;
+  document.getElementById('ds2').textContent = mev.length;
+  document.getElementById('ds3').textContent = mev.length
+    ? Math.round(mev.reduce((s,e)=>s+e.score,0)/mev.length) : '—';
+  document.getElementById('ds4').textContent = mev.filter(e=>e.score>=90).length;
+
+  // Visit tracker
+  const vt = document.getElementById('visitTracker');
+  vt.innerHTML = '';
+  if (!staff.length) { vt.innerHTML = `<div class="empty"><div class="e-ico">👥</div>${lang==='ar'?'لا يوجد موظفون':'No staff yet'}</div>`; return; }
+  staff.forEach(s => {
+    const sev = mev.filter(e=>e.personId===s.id);
+    const wks = [1,2,3,4].map(w=>sev.some(e=>parseInt(e.week)===w));
+    const done = wks.filter(Boolean).length;
+    const row = document.createElement('div');
+    row.className = 'vrow';
+    row.innerHTML = `
+      <div style="min-width:0;flex:1">
+        <div class="vname">${s.name}</div>
+        <div class="vdept">${s.dept} · <span class="badge ${s.type==='teacher'?'b-tch':'b-adm'}" style="font-size:10px">${s.type==='teacher'?'معلم':'إداري'}</span></div>
+      </div>
+      <div class="wpills">
+        ${wks.map((d,i)=>`<span class="wpill${d?' done':''}">${lang==='ar'?'أ':'W'}${i+1}${d?'✓':''}</span>`).join('')}
+      </div>
+      <div style="font-size:13px;font-weight:800;color:${done===4?'var(--acc2)':done>=2?'var(--acc3)':'var(--txt3)'}">${done}/4</div>
+    `;
+    vt.appendChild(row);
+  });
+
+  // Top performers
+  const tp = document.getElementById('topPerf');
+  tp.innerHTML = '';
+  const ranked = staff.map(s=>{
+    const sev = mev.filter(e=>e.personId===s.id);
+    const avg = sev.length?Math.round(sev.reduce((x,e)=>x+e.score,0)/sev.length):null;
+    return{...s,avg,cnt:sev.length};
+  }).filter(s=>s.avg!==null).sort((a,b)=>b.avg-a.avg);
+
+  if (!ranked.length){
+    tp.innerHTML=`<div class="empty"><div class="e-ico">🏆</div>${lang==='ar'?'لا توجد بيانات بعد':'No data yet'}</div>`;
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  ranked.slice(0,5).forEach((s,i)=>{
+    const g=grade(s.avg);
+    const row=document.createElement('div');
+    row.className='vrow';
+    row.innerHTML=`
+      <div style="font-size:22px">${medals[i]||(i+1)}</div>
+      <div style="flex:1"><strong>${s.name}</strong><br><span style="font-size:11px;color:var(--txt2)">${s.cnt} ${lang==='ar'?'زيارة':'visits'}</span></div>
+      <div style="font-size:24px;font-weight:900;color:var(--acc3)">${s.avg}</div>
+      <span class="badge ${g.cls}">${lang==='ar'?g.ar:g.en}</span>
+    `;
+    tp.appendChild(row);
+  });
+}
+
+// ══════════════════════════════════════════════
+// MONTHLY REPORT
+// ══════════════════════════════════════════════
+function genReport() {
+  const pid = parseInt(document.getElementById('rPerson').value);
+  const month = document.getElementById('rMonth').value;
+  const cont = document.getElementById('rptContent');
+
+  if (!pid||!month){
+    cont.innerHTML=`<div class="alert a-info">ℹ️ ${lang==='ar'?'اختر موظفاً وشهراً':'Select staff and month'}</div>`;
+    return;
+  }
+
+  const person = staff.find(s=>s.id===pid);
+  const mev = evals.filter(e=>e.personId===pid&&e.date?.startsWith(month));
+
+  if (!mev.length){
+    cont.innerHTML=`<div class="alert a-info">ℹ️ ${lang==='ar'?'لا توجد تقييمات لهذا الموظف':'No evaluations this month'}</div>`;
+    return;
+  }
+
+  const avg = Math.round(mev.reduce((s,e)=>s+e.score,0)/mev.length);
+  const g = grade(avg);
+  const criteria = person.type==='teacher'?TC:AC;
+
+  // Axis averages
+  const axAvgs = criteria.map((ax,ai)=>{
+    const pcts = mev.map(ev=>ev.axisScores[ai]?.pct??0);
+    const ap = Math.round(pcts.reduce((s,x)=>s+x,0)/pcts.length);
+    return{ar:ax.ar,en:ax.en,emoji:ax.emoji,color:ax.color,ap};
+  });
+
+  // Auto strengths & weaknesses
+  const sorted = [...axAvgs].sort((a,b)=>b.ap-a.ap);
+  const strengths = sorted.slice(0,2);
+  const weaknesses = sorted.slice(-2).reverse().filter(x=>x.ap<85);
+
+  // Week rows
+  const weekRows = [1,2,3,4].map(w=>{
+    const ev = mev.find(e=>parseInt(e.week)===w);
+    if (!ev) return `<tr><td>${lang==='ar'?'أسبوع':'Week'} ${w}</td><td colspan="3" style="color:var(--txt3)">${lang==='ar'?'لم تتم':'Not done'}</td></tr>`;
+    const wg = grade(ev.score);
+    return `<tr>
+      <td><strong>${lang==='ar'?'أسبوع':'Week'} ${w}</strong><br><span style="font-size:11px;color:var(--txt2)">${ev.date}</span></td>
+      <td>${ev.loc||'—'}</td>
+      <td><strong style="color:var(--acc3)">${ev.score}/100</strong></td>
+      <td><span class="badge ${wg.cls}">${lang==='ar'?wg.ar:wg.en}</span></td>
+    </tr>`;
+  }).join('');
+
+  const axHtml = axAvgs.map(ax=>`
+    <div class="ax-sum">
+      <div class="ax-sum-top">
+        <div class="ax-sum-name">${ax.emoji} ${lang==='ar'?ax.ar:ax.en}</div>
+        <div class="ax-sum-pct">${ax.ap}%</div>
+      </div>
+      <div class="prog"><div class="progb" style="width:${ax.ap}%;background:${ax.color}"></div></div>
+    </div>`).join('');
+
+  const strNotes = mev.map(ev=>ev.str).filter(Boolean);
+  const impNotes = mev.map(ev=>ev.imp).filter(Boolean);
+
+  cont.innerHTML = `
+    <div id="printable">
+      <div class="rpt-header no-break">
+        <div class="rh-title">مركز التميز للصناعات الهندسية | COC</div>
+        <div class="rh-name">${person.name}</div>
+        <div class="rh-meta">${person.dept} · ${month} · ${mev.length} ${lang==='ar'?'زيارات':'visits'}</div>
+        <div class="rh-score">${avg}</div>
+        <div class="rh-max">/100 ${lang==='ar'?'متوسط شهري':'monthly avg'}</div>
+        <div class="rh-badge">${lang==='ar'?g.ar:g.en}</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">${lang==='ar'?'نتائج الزيارات الأسبوعية':'Weekly Results'}</div>
+        <div class="twrap"><table>
+          <thead><tr>
+            <th>${lang==='ar'?'الأسبوع':'Week'}</th>
+            <th>${lang==='ar'?'المكان':'Location'}</th>
+            <th>${lang==='ar'?'الدرجة':'Score'}</th>
+            <th>${lang==='ar'?'التقدير':'Grade'}</th>
+          </tr></thead>
+          <tbody>${weekRows}</tbody>
+        </table></div>
+        <div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:10px;text-align:center">
+          <span style="color:var(--txt2);font-size:13px">${lang==='ar'?'المتوسط الشهري':'Monthly Avg'}: </span>
+          <strong style="font-size:20px;color:var(--acc3)">${avg}/100</strong>
+          <span class="badge ${g.cls}" style="margin-inline-start:8px">${lang==='ar'?g.ar:g.en}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">${lang==='ar'?'أداء المحاور':'Axis Performance'}</div>
+        ${axHtml}
+      </div>
+
+      ${(strengths.length||weaknesses.length)?`
+      <div class="card">
+        <div class="card-title">${lang==='ar'?'تحليل نقاط القوة والتطوير':'Strengths & Development'}</div>
+        ${strengths.length?`
+          <div style="margin-bottom:12px">
+            <div style="font-size:12px;font-weight:700;color:var(--acc2);margin-bottom:8px">✅ ${lang==='ar'?'نقاط القوة':'Strengths'}</div>
+            ${strengths.map(s=>`
+              <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(0,201,160,0.08);border-radius:8px;margin-bottom:6px">
+                <span>${s.emoji}</span>
+                <span style="flex:1;font-size:13px">${lang==='ar'?s.ar:s.en}</span>
+                <strong style="color:var(--acc2)">${s.ap}%</strong>
+              </div>`).join('')}
+          </div>`:''}
+        ${weaknesses.length?`
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--acc3);margin-bottom:8px">📈 ${lang==='ar'?'يحتاج تطوير':'Needs Improvement'}</div>
+            ${weaknesses.map(w=>`
+              <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(240,160,32,0.08);border-radius:8px;margin-bottom:6px">
+                <span>${w.emoji}</span>
+                <span style="flex:1;font-size:13px">${lang==='ar'?w.ar:w.en}</span>
+                <strong style="color:var(--acc3)">${w.ap}%</strong>
+              </div>`).join('')}
+          </div>`:''}
+      </div>`:''}
+
+      ${strNotes.length?`
+      <div class="card">
+        <div class="card-title">✅ ${lang==='ar'?'ملاحظات القوة':'Strength Notes'}</div>
+        ${strNotes.map((n,i)=>`<div class="alert a-ok" style="margin-bottom:6px"><strong>W${i+1}:</strong> ${n}</div>`).join('')}
+      </div>`:''}
+
+      ${impNotes.length?`
+      <div class="card">
+        <div class="card-title">📈 ${lang==='ar'?'ملاحظات التطوير':'Improvement Notes'}</div>
+        ${impNotes.map((n,i)=>`<div class="alert a-info" style="margin-bottom:6px"><strong>W${i+1}:</strong> ${n}</div>`).join('')}
+      </div>`:''}
+
+      <div class="card no-print" style="text-align:center;color:var(--txt3);font-size:11px;padding:12px">
+        ${lang==='ar'?'تم إنشاء التقرير في':'Generated on'}: ${new Date().toLocaleDateString(lang==='ar'?'ar-EG':'en-US')}
+        · ${lang==='ar'?'المقيّم':'Evaluator'}: ${curUser.disp}
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// STAFF MANAGEMENT
+// ══════════════════════════════════════════════
+function addStaff() {
+  const name = document.getElementById('sName').value.trim();
+  const type = document.getElementById('sType').value;
+  const dept = document.getElementById('sDept').value.trim();
+  if (!name) { toast('⚠️ '+lang==='ar'?'أدخل الاسم':'Enter name'); return; }
+  const id = Math.max(0,...staff.map(s=>s.id))+1;
+  staff.push({id,name,type,dept});
+  sv('coc_staff',staff);
+  populateSels();
+  renderStaffTbl();
+  document.getElementById('sName').value='';
+  document.getElementById('sDept').value='';
+  toast('✅ '+(lang==='ar'?'تمت الإضافة':'Added'));
+}
+
+function removeStaff(id) {
+  if (!confirm(lang==='ar'?'حذف؟':'Remove?')) return;
+  staff = staff.filter(s=>s.id!==id);
+  sv('coc_staff',staff);
+  populateSels();
+  renderStaffTbl();
+  toast('🗑');
+}
+
+function renderStaffTbl() {
+  const tb = document.getElementById('staffTbl');
+  tb.innerHTML='';
+  staff.forEach(s=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><strong>${s.name}</strong></td>
+      <td><span class="badge ${s.type==='teacher'?'b-tch':'b-adm'}">${s.type==='teacher'?'معلم':'إداري'}</span></td>
+      <td style="font-size:12px;color:var(--txt2)">${s.dept}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeStaff(${s.id})">🗑</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+// ══════════════════════════════════════════════
+// USER MANAGEMENT
+// ══════════════════════════════════════════════
+function createUser() {
+  const u = document.getElementById('uUser').value.trim();
+  const p = document.getElementById('uPass').value.trim();
+  const d = document.getElementById('uDisp').value.trim();
+  if (!u||!p||!d) { toast('⚠️ '+(lang==='ar'?'أكمل الحقول':'Fill all fields')); return; }
+  if (users[u]) { toast('⚠️ '+(lang==='ar'?'المستخدم موجود':'User exists')); return; }
+
+  users[u] = {
+    pass:p, disp:d,
+    perms:{
+      can_evaluate:    document.getElementById('p_eval').checked,
+      can_report:      document.getElementById('p_rpt').checked,
+      can_manage_staff:document.getElementById('p_staff').checked,
+      can_delete:      document.getElementById('p_del').checked,
+      can_manage_users:document.getElementById('p_usr').checked
+    }
+  };
+  sv('coc_users',users);
+  renderUsersTbl();
+  ['uUser','uPass','uDisp'].forEach(id=>{document.getElementById(id).value='';});
+  ['p_eval','p_rpt','p_staff','p_del','p_usr'].forEach(id=>{document.getElementById(id).checked=false;});
+  toast('✅ '+(lang==='ar'?'تم إنشاء الحساب':'Account created'));
+}
+
+function deleteUser(u) {
+  if (u==='admin'){toast('⛔');return;}
+  if (!confirm(lang==='ar'?'حذف المستخدم '+u+'؟':'Delete '+u+'?')) return;
+  delete users[u];
+  sv('coc_users',users);
+  renderUsersTbl();
+  toast('🗑');
+}
+
+function renderUsersTbl() {
+  const tb = document.getElementById('usersTbl');
+  tb.innerHTML='';
+  const pLabels={
+    can_evaluate:{ar:'تقييم',en:'Eval'},
+    can_report:{ar:'تقارير',en:'Reports'},
+    can_manage_staff:{ar:'موظفين',en:'Staff'},
+    can_delete:{ar:'حذف',en:'Delete'},
+    can_manage_users:{ar:'حسابات',en:'Users'}
+  };
+  Object.entries(users).forEach(([u,ud])=>{
+    const tags = Object.entries(pLabels).map(([pk,pl])=>
+      `<span class="ptag ${ud.perms[pk]?'on':'off'}">${lang==='ar'?pl.ar:pl.en}</span>`
+    ).join('');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><code style="color:var(--accent);font-size:13px">${u}</code></td>
+      <td style="font-size:12px">${ud.disp}</td>
+      <td>${tags}</td>
+      <td>${u!=='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteUser('${u}')">🗑</button>`:`<span style="font-size:11px;color:var(--txt3)">محمي</span>`}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
